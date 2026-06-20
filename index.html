@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library Hub Manager (2026)</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #334155;
+            --success: #364fa3;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #0f172a;
+            --accent: #3b82f6;
+            --whatsapp: #25D366;
+            --sms-color: #7c3aed;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body { background-color: #f1f5f9; color: var(--dark); padding: 12px; font-size: 16px; }
+
+        header {
+            background: linear-gradient(135deg, #004c3f, #0a192f);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+        .header-info { font-size: 0.85rem; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; opacity: 0.9; }
+
+        /* ── Defaulters Alert Panel ── */
+        .defaulter-card {
+            background: #fff1f2;
+            border-left: 5px solid var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .defaulter-card h3 { color: #9f1239; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .defaulter-list { max-height: 180px; overflow-y: auto; list-style: none; }
+        .defaulter-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            border: 1px solid #ffe4e6;
+        }
+        .defaulter-item strong { color: var(--primary); }
+        .call-btn { background: var(--danger); color: white; text-decoration: none; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.75rem; white-space: nowrap; }
+        .badge-7day { background: #7c2d12; color: #fef2f2; font-size: 0.68rem; padding: 2px 7px; border-radius: 10px; font-weight: bold; margin-left: 4px; }
+        .no-defaulters { font-size: 0.9rem; color: #15803d; font-weight: 600; padding: 5px 0; }
+
+        /* ── Layout ── */
+        .section-spacer { margin-bottom: 15px; }
+        .main-container { display: grid; grid-template-columns: 1fr; gap: 15px; }
+
+        @media (min-width: 992px) {
+            body { padding: 24px; }
+            .main-container { grid-template-columns: 1fr 1.2fr; align-items: start; }
+            header h1 { font-size: 1.9rem; }
+            .header-info { font-size: 0.95rem; gap: 25px; }
+        }
+
+        .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .card h2 { font-size: 1.2rem; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; color: var(--primary); }
+
+        /* ── Form Controls ── */
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.85rem; color: var(--secondary); }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background-color: #fff; -webkit-appearance: none; }
+        .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .form-control[readonly] { background-color: #f1f5f9; color: #64748b; font-weight: bold; }
+        select.form-control { cursor: pointer; }
+
+        /* ── Buttons ── */
+        .btn { background-color: var(--accent); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; width: 100%; transition: background 0.2s; display: block; text-align: center; margin-top: 8px; text-decoration: none; }
+        .btn:hover { background-color: #2563eb; }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-whatsapp { background-color: var(--whatsapp); }
+        .btn-whatsapp:hover { background-color: #1aaf57; }
+        .btn-sms-c { background-color: var(--sms-color); }
+        .btn-sms-c:hover { background-color: #6d28d9; }
+        .btn-slate { background-color: #475569; }
+        .btn-slate:hover { background-color: #334155; }
+        .btn-sm { width: auto; padding: 7px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; margin-top: 0; border-radius: 6px; }
+
+        /* ── Tabs ── */
+        .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab { flex: 1; padding: 12px 6px; background: #e2e8f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.85rem; color: #475569; }
+        .tab.active { background: var(--primary); color: white; }
+
+        /* ── Seat Grid ── */
+        .seat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-bottom: 15px; }
+        .seat { aspect-ratio: 1; background-color: #cbd5e1; color: #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 0.9rem; user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.15s ease; }
+        .seat.occupied { background-color: #10b981; color: #dde0de; }
+        .seat.unpaid-current { background-color: #f59e0b; color: #f1ebeb; }
+        .seat.selected { box-shadow: 0 0 0 2px #2563eb, 0 0 0 5px var(--accent); transform: scale(0.95); }
+        .floor-section { display: none; }
+        .floor-section.active { display: block; }
+
+        /* ── Legend ── */
+        .legend { display: flex; gap: 12px; margin-bottom: 12px; font-size: 0.8rem; justify-content: center; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; }
+
+        /* ── Payment Checkboxes ── */
+        .payment-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
+        @media (min-width: 400px) { .payment-grid { grid-template-columns: repeat(3,1fr); } }
+        @media (min-width: 576px) { .payment-grid { grid-template-columns: repeat(4,1fr); } }
+        .month-checkbox { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; border: 1px solid #e2e8f0; }
+        .month-checkbox.current-month-highlight { border: 2px solid var(--warning); background: #fef3c7; font-weight: bold; }
+        .month-checkbox input { width: 16px; height: 16px; }
+
+        /* ── Details Card ── */
+        .details-display { border-top: 2px solid #f1f5f9; padding-top: 10px; margin-top: 10px; }
+        .data-row { display: flex; flex-direction: column; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px dashed #e2e8f0; }
+        @media (min-width: 480px) { .data-row { flex-direction: row; justify-content: space-between; } }
+        .data-row span:first-child { font-weight: 600; color: #64748b; font-size: 0.85rem; }
+        .data-row span:last-child { font-size: 0.95rem; }
+
+        /* ══════════════════════════════════════
+           FEE CALCULATOR STYLES
+        ══════════════════════════════════════ */
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 480px) { .calc-grid { grid-template-columns: 1fr; } }
+
+        .calc-result {
+            margin-top: 16px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 10px;
+            padding: 16px;
+            color: white;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .calc-result.show { display: block; }
+
+        .calc-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .calc-stat { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 12px; text-align: center; }
+        .calc-stat .value { font-size: 1.35rem; font-weight: bold; color: #34d399; }
+        .calc-stat .label { font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+        .calc-breakdown { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px; max-height: 210px; overflow-y: auto; }
+        .calc-breakdown h4 { font-size: 0.82rem; color: rgba(255,255,255,0.75); margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+        .breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 0.82rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .breakdown-row:last-child { border-bottom: none; }
+        .breakdown-row .month-label { color: rgba(255,255,255,0.8); }
+        .breakdown-row .day-count { color: rgba(255,255,255,0.45); font-size: 0.75rem; margin: 0 6px; }
+        .breakdown-row .amount { color: #34d399; font-weight: bold; }
+        .calc-total-row { display: flex; justify-content: space-between; padding: 10px 0 0; font-weight: bold; font-size: 0.95rem; border-top: 2px solid rgba(255,255,255,0.2); margin-top: 8px; }
+        .calc-total-row .grand { color: #fbbf24; font-size: 1.1rem; }
+
+        /* ══════════════════════════════════════
+           MESSAGE SYSTEM STYLES
+        ══════════════════════════════════════ */
+        .msg-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .msg-section-header h2 { border: none; padding: 0; margin: 0; font-size: 1.2rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .msg-badge { background: var(--danger); color: white; border-radius: 50%; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: bold; }
+        .msg-sub { font-size: 0.8rem; color: #64748b; margin-bottom: 14px; margin-top: 6px; }
+
+        .msg-card { background: #fafafa; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #7c3aed; animation: fadeIn 0.2s ease; }
+        .msg-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+        .msg-student-info { flex: 1; }
+        .msg-student-info h4 { font-size: 0.95rem; color: var(--primary); margin-bottom: 3px; }
+        .msg-student-info p { font-size: 0.8rem; color: #64748b; }
+        .overdue-badge { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 4px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: bold; white-space: nowrap; }
+        .msg-preview { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 0.8rem; color: #374151; margin-bottom: 10px; line-height: 1.65; white-space: pre-wrap; max-height: 130px; overflow-y: auto; font-family: 'Segoe UI', sans-serif; }
+        .msg-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .no-msg-state { text-align: center; padding: 28px 20px; }
+        .no-msg-state .icon { font-size: 2.2rem; margin-bottom: 8px; }
+        .no-msg-state .title { color: #15803d; font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .no-msg-state .sub { font-size: 0.8rem; color: #64748b; }
+
+        /* ── Modals ── */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 9999; }
+        .modal-content { background: white; width: min(90%, 380px); padding: 24px; border-radius: 12px; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+        .modal-content h2 { color: #28a745; margin-bottom: 14px; }
+        .modal-content p { margin-bottom: 6px; font-size: 0.95rem; }
+        .modal-content button { background: #007bff; color: white; border: none; padding: 10px 28px; border-radius: 6px; cursor: pointer; margin-top: 14px; font-weight: bold; font-size: 0.95rem; }
+        .modal-content button:hover { background: #0056b3; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════ HEADER ═══════ -->
+    <header>
+        <h1>🏛️ Library Workspace Management Console</h1>
+        <div class="header-info">
+            <span><strong>Floor 1:</strong> 29 Seats (1–29)</span>
+            <span><strong>Floor 2:</strong> 27 Seats (30–56)</span>
+            <span id="session-display"><strong>Current Session:</strong> Loading...</span>
+        </div>
+    </header>
+
+    <!-- ═══════ DEFAULTERS ALERT PANEL ═══════ -->
+    <div class="defaulter-card">
+        <h3>⚠️ Fees Due Panel — Ongoing Month: <span id="alert-month-name">Current</span></h3>
+        <ul class="defaulter-list" id="defaulter-list-container"></ul>
+    </div>
+
+    <!-- ═══════ DASHBOARD STATS ═══════ -->
+    <div class="card section-spacer">
+        <h2>📊 Dashboard Statistics</h2>
+        <div id="stats-content"></div>
+    </div>
+
+    <!-- ═══════ FEE CALCULATOR ═══════ -->
+    <div class="card section-spacer">
+        <h2>📐 Fee Calculator</h2>
+
+        <div class="calc-grid" style="margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="calc-fee-type">Fee Type</label>
+                <select id="calc-fee-type" class="form-control">
+                    <option value="monthly">Monthly Fee → per-day calculation</option>
+                    <option value="daily">Direct Daily Fee</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="calc-fee">Fee Amount (₹)</label>
+                <input type="number" id="calc-fee" class="form-control" placeholder="e.g. 500" min="1" step="1">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="calc-start">From Date</label>
+                <input type="date" id="calc-start" class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="calc-end">To Date</label>
+                <input type="date" id="calc-end" class="form-control">
+            </div>
+        </div>
+
+        <button class="btn" onclick="calculateFee()">🧮 Calculate Fee</button>
+
+        <!-- Result Box -->
+        <div class="calc-result" id="calc-result">
+            <div class="calc-summary">
+                <div class="calc-stat">
+                    <div class="value" id="calc-days">0</div>
+                    <div class="label">Total Days</div>
+                </div>
+                <div class="calc-stat">
+                    <div class="value" id="calc-daily">₹0</div>
+                    <div class="label">Daily Rate</div>
+                </div>
+                <div class="calc-stat">
+                    <div class="value" id="calc-total">₹0</div>
+                    <div class="label">Total Fee</div>
+                </div>
+            </div>
+            <div class="calc-breakdown">
+                <h4>📅 Month-wise Day Breakdown</h4>
+                <div id="calc-breakdown-list"></div>
+                <div class="calc-total-row">
+                    <span>Grand Total</span>
+                    <span class="grand" id="calc-grand-total">₹0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ MAIN CONTAINER: SEAT MAP + STUDENT FORM ═══════ -->
+    <div class="main-container section-spacer">
+
+        <!-- LEFT: Seat Map -->
+        <div class="card">
+            <h2>🗺️ Seat Mapping Overview</h2>
+            <div class="form-group">
+                <input type="text" id="search-input" class="form-control" placeholder="🔍 Search by candidate name...">
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background:#e5e7eb;"></div> Available</div>
+                <div class="legend-item"><div class="legend-color" style="background:#10b981;"></div> Paid Active</div>
+                <div class="legend-item"><div class="legend-color" style="background:#f97316;"></div> Unpaid (<span class="current-month-lbl">Month</span>)</div>
+                <div class="legend-item"><div class="legend-color" style="background:#2563eb;"></div> Selected</div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" id="tab-f1" onclick="switchFloor(1)">Floor 1 (1–29)</button>
+                <button class="tab" id="tab-f2" onclick="switchFloor(2)">Floor 2 (30–56)</button>
+            </div>
+
+            <div id="floor-1" class="floor-section active">
+                <div class="seat-grid" id="grid-floor-1"></div>
+            </div>
+            <div id="floor-2" class="floor-section">
+                <div class="seat-grid" id="grid-floor-2"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Student Form + Details -->
+        <div>
+            <div class="card section-spacer">
+                <h2 id="form-title">Assign / Modify Desk Allotment</h2>
+                <form id="student-form">
+                    <div class="form-group">
+                        <label for="seat-number">Selected Seat Cell Target *</label>
+                        <input type="number" id="seat-number" class="form-control" readonly placeholder="Select a seat from the grid" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-name">Student Full Name *</label>
+                        <input type="text" id="student-name" class="form-control" required placeholder="Ex: Vipin Kumar">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-number">Contact / Phone Number *</label>
+                        <input type="tel" id="contact-number" class="form-control" required placeholder="10-digit mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label for="admission-date">Date of Admission *</label>
+                        <input type="date" id="admission-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-address">Address Detail</label>
+                        <input type="text" id="student-address" class="form-control" placeholder="Village, city, or hostel room details">
+                    </div>
+
+                    <div class="form-group">
+                        <label>2026 Monthly Payment Grid Tracks</label>
+                        <div class="payment-grid" id="months-container"></div>
+                    </div>
+
+                    <button type="submit" class="btn">💾 Update Records & Save</button>
+                    <button type="button" id="export-csv" class="btn">📤 Export CSV</button>
+                    <button type="button" id="btn-delete" class="btn btn-danger" style="display:none;">🗑️ Vacate Seat & Clear Record</button>
+                </form>
+            </div>
+
+            <div class="card" id="details-card" style="display:none;">
+                <h2>📋 Active Live Profile Overview</h2>
+                <div class="details-display" id="details-content"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ═══════ AUTO MESSAGE SYSTEM ═══════ -->
+    <div class="card section-spacer">
+        <div class="msg-section-header">
+            <h2>
+                📨 Auto Fee Message System
+                <span id="msg-badge" class="msg-badge" style="display:none;">0</span>
+            </h2>
+            <button class="btn btn-sm btn-slate" onclick="renderMessageSystem()">🔄 Refresh</button>
+        </div>
+        <p class="msg-sub">Students with <strong>7+ days of unpaid fees</strong> appear here. Messages are auto-composed with full student details — tap a button to send instantly.</p>
+        <div id="message-system-container"></div>
+    </div>
+
+    <!-- ═══════ MODALS ═══════ -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <h2>✅ Record Saved Successfully</h2>
+            <p><strong>Student:</strong> <span id="modalStudent"></span></p>
+            <p><strong>Seat No:</strong> <span id="modalSeat"></span></p>
+            <button onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:#EF4444;">❌ Validation Error</h2>
+            <p id="errorMessage"></p>
+            <button onclick="closeErrorModal()" style="background:var(--danger);">OK</button>
+        </div>
+    </div>
+
+    <script>
+        /* ══════════════════════════════════════
+           CORE CONSTANTS & STATE
+        ══════════════════════════════════════ */
+        const operationalMonths = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const shortMonthNames   = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const fullMonthNames    = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+        const dateObj = new Date();
+        let currentMonth = shortMonthNames[dateObj.getMonth()];
+        if (!operationalMonths.includes(currentMonth)) currentMonth = "May";
+
+        // Apply dynamic labels
+        document.getElementById('session-display').innerHTML    = `<strong>Current Session:</strong> ${currentMonth} 2026`;
+        document.getElementById('alert-month-name').innerText   = currentMonth;
+        document.querySelectorAll('.current-month-lbl').forEach(el => el.innerText = currentMonth);
+
+        let libraryData   = JSON.parse(localStorage.getItem('library_management_secure_2026')) || {};
+        let selectedSeat  = null;
+        const composedMessages = {}; // keyed by seat number
+
+        /* ── Build payment checkboxes ── */
+        const monthsContainer = document.getElementById('months-container');
+        operationalMonths.forEach(m => {
+            const label = document.createElement('label');
+            label.className = 'month-checkbox';
+            if (m === currentMonth) { label.classList.add('current-month-highlight'); label.title = "Ongoing Month"; }
+            label.innerHTML = `<input type="checkbox" value="${m}"> <span>${m}${m === currentMonth ? ' (Current)':''}</span>`;
+            monthsContainer.appendChild(label);
+        });
+
+        /* ══════════════════════════════════════
+           HELPER FUNCTIONS
+        ══════════════════════════════════════ */
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            const p = dateStr.split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : dateStr;
+        }
+
+        function formatTodayReadable() {
+            const d = new Date();
+            return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+        }
+
+        /* Calculate how many days a student has been due for the current month */
+        function getDaysOverdue(record) {
+
+            if (!record.admissionDate) return 0;
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            const admissionDate = new Date(record.admissionDate);
+            admissionDate.setHours(0,0,0,0);
+
+            // Due date = exactly 1 month after admission
+            const dueDate = new Date(admissionDate);
+            dueDate.setMonth(dueDate.getMonth() + 1);
+
+            // If one month is not completed yet
+            if (today < dueDate) {
+                return 0;
+            }
+
+            // Days overdue after one month completion
+            return Math.floor((today - dueDate) / 86400000);
+        }
+
+        /* ══════════════════════════════════════
+           DEFAULTERS ALERT PANEL
+        ══════════════════════════════════════ */
+        function evaluateDefaultersPanel() {
+          const paid = rec.payments && rec.payments.includes(currentMonth);
+
+            if (paid) continue;
+
+            const overdue = getDaysOverdue(rec);
+
+            // Do not show before 1 month completes
+            if (overdue <= 0) continue;
+
+            count++;
+                const li = document.createElement('li');
+                li.className = 'defaulter-item';
+                li.innerHTML = `
+                    <div>
+                        <strong>Seat #${i}</strong>: ${rec.name}
+                        ${overdue >= 7 ? `<span class="badge-7day">⚠️ ${overdue}d overdue</span>` : ''}
+                        <span style="color:#64748b;font-size:11px;"> (Joined: ${formatDisplayDate(rec.admissionDate)})</span>
+                    </div>
+                    <a href="tel:${rec.contact}" class="call-btn">📞 Call</a>
+                `;
+                lc.appendChild(li);
+            }
+
+            if (count === 0) {
+                lc.innerHTML = `<div class="no-defaulters">🎉 Excellent! All active students have cleared their fees for ${currentMonth}.</div>`;
+            }
+        }
+
+        /* ══════════════════════════════════════
+           SEAT GRID RENDERING
+        ══════════════════════════════════════ */
+        function generateFloorMaps() {
+            const g1 = document.getElementById('grid-floor-1');
+            const g2 = document.getElementById('grid-floor-2');
+            g1.innerHTML = ''; g2.innerHTML = '';
+            for (let i = 1;  i <= 29; i++) g1.appendChild(compileSeatNode(i));
+            for (let i = 30; i <= 56; i++) g2.appendChild(compileSeatNode(i));
+        }
+
+        function compileSeatNode(n) {
+            const div = document.createElement('div');
+            div.className = 'seat';
+            div.id = `seat-${n}`;
+            div.innerText = n;
+            if (libraryData[n]) {
+                const paid = libraryData[n].payments && libraryData[n].payments.includes(currentMonth);
+                div.classList.add(paid ? 'occupied' : 'unpaid-current');
+            }
+            if (selectedSeat === n) div.classList.add('selected');
+            div.addEventListener('click', () => triggerSeatFocus(n));
+            return div;
+        }
+
+        function switchFloor(f) {
+            document.getElementById('tab-f1').classList.toggle('active', f === 1);
+            document.getElementById('tab-f2').classList.toggle('active', f === 2);
+            document.getElementById('floor-1').classList.toggle('active', f === 1);
+            document.getElementById('floor-2').classList.toggle('active', f === 2);
+        }
+
+        function triggerSeatFocus(n) {
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            selectedSeat = n;
+            const cell = document.getElementById(`seat-${n}`);
+            if (cell) cell.classList.add('selected');
+
+            document.getElementById('form-title').innerText = `Manage Desk #${n}`;
+            document.getElementById('student-form').reset();
+            document.getElementById('seat-number').value = n;
+            document.getElementById('btn-delete').style.display = 'none';
+            document.getElementById('details-card').style.display = 'none';
+
+            if (libraryData[n]) {
+                const p = libraryData[n];
+                document.getElementById('student-name').value   = p.name || '';
+                document.getElementById('contact-number').value = p.contact || '';
+                document.getElementById('admission-date').value = p.admissionDate || '';
+                document.getElementById('student-address').value= p.address || '';
+                monthsContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = p.payments && p.payments.includes(cb.value);
+                });
+                document.getElementById('btn-delete').style.display = 'block';
+                renderSummaryCard(n, p);
+            }
+        }
+
+        function renderSummaryCard(n, p) {
+            const badges = operationalMonths.map(m => {
+                const paid = p.payments && p.payments.includes(m);
+                let bg = paid ? 'var(--success)' : 'var(--danger)';
+                let fg = 'white';
+                if (!paid && m === currentMonth) { bg = 'var(--warning)'; fg = '#000'; }
+                return `<span style="padding:4px 8px;background:${bg};color:${fg};border-radius:4px;font-size:12px;font-weight:bold;display:inline-block;margin:2px;">${m}: ${paid?'PAID':'DUE'}</span>`;
+            }).join('');
+
+            document.getElementById('details-content').innerHTML = `
+                <div class="data-row"><span>Allotted Desk ID:</span><span>#${n} (Floor ${n<=29?1:2})</span></div>
+                <div class="data-row"><span>Student Name:</span><span>${p.name}</span></div>
+                <div class="data-row"><span>Contact Number:</span><span>${p.contact}</span></div>
+                <div class="data-row"><span>Date of Admission:</span><span><strong>${formatDisplayDate(p.admissionDate)}</strong></span></div>
+                <div class="data-row"><span>Address:</span><span>${p.address || 'Not provided'}</span></div>
+                <div style="margin-top:12px;"><p style="font-weight:600;font-size:0.85rem;color:#64748b;margin-bottom:6px;">Payment Schedule Timeline:</p><div>${badges}</div></div>
+            `;
+            document.getElementById('details-card').style.display = 'block';
+        }
+
+        /* ══════════════════════════════════════
+           FORM SUBMIT / DELETE
+        ══════════════════════════════════════ */
+        document.getElementById('student-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!selectedSeat) { alert('Please select a seat first.'); return; }
+
+            const contact = document.getElementById('contact-number').value.trim();
+            if (contact.length !== 10) {
+                showErrorModal("Invalid Phone Number", "Please enter a valid 10-digit mobile number.");
+                return;
+            }
+
+            const paidMonths = [];
+            monthsContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (cb.checked) paidMonths.push(cb.value);
+            });
+
+            libraryData[selectedSeat] = {
+                name:          document.getElementById('student-name').value.trim(),
+                contact:       document.getElementById('contact-number').value.trim(),
+                admissionDate: document.getElementById('admission-date').value,
+                address:       document.getElementById('student-address').value.trim(),
+                payments:      paidMonths
+            };
+
+            localStorage.setItem('library_management_secure_2026', JSON.stringify(libraryData));
+            generateFloorMaps();
+            evaluateDefaultersPanel();
+            updateDashboardStats();
+            renderMessageSystem();
+            triggerSeatFocus(selectedSeat);
+            showSuccessModal(document.getElementById("student-name").value, selectedSeat);
+        });
+
+        document.getElementById('btn-delete').addEventListener('click', function() {
+            if (selectedSeat && confirm(`Vacate Seat #${selectedSeat} and delete all records? This cannot be undone.`)) {
+                delete libraryData[selectedSeat];
+                localStorage.setItem('library_management_secure_2026', JSON.stringify(libraryData));
+                selectedSeat = null;
+                document.getElementById('student-form').reset();
+                document.getElementById('seat-number').value = '';
+                document.getElementById('form-title').innerText = "Assign / Modify Desk Allotment";
+                this.style.display = 'none';
+                document.getElementById('details-card').style.display = 'none';
+                generateFloorMaps();
+                evaluateDefaultersPanel();
+                updateDashboardStats();
+                renderMessageSystem();
+            }
+        });
+
+        /* ── Search ── */
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const f = e.target.value.toLowerCase().trim();
+            for (let i = 1; i <= 56; i++) {
+                const cell = document.getElementById(`seat-${i}`);
+                if (!cell) continue;
+                cell.style.opacity = '1';
+                cell.style.transform = selectedSeat === i ? 'scale(0.95)' : 'scale(1)';
+                if (f) {
+                    const d = libraryData[i];
+                    if (d && d.name.toLowerCase().includes(f)) {
+                        cell.style.transform = 'scale(1.08)';
+                    } else {
+                        cell.style.opacity = '0.15';
+                    }
+                }
+            }
+        });
+
+        /* ── Dashboard Stats ── */
+        function updateDashboardStats() {
+            let occupied = 0, defaulters = 0, sevenDay = 0;
+            for (let i = 1; i <= 56; i++) {
+                const r = libraryData[i];
+                if (r) {
+                    occupied++;
+                    const paid = r.payments && r.payments.includes(currentMonth);
+                   if (!paid) {
+
+                        const overdue = getDaysOverdue(r);
+
+                        // Ignore students before 1 month completes
+                        if (overdue > 0) {
+
+                            defaulters++;
+
+                            if (overdue >= 7) {
+                                sevenDay++;
+                            }
+                        }
+                    }
+                }
+            }
+            document.getElementById('stats-content').innerHTML = `
+                <div class="data-row"><span>Total Seats</span><span>56</span></div>
+                <div class="data-row"><span>Occupied</span><span>${occupied}</span></div>
+                <div class="data-row"><span>Vacant</span><span>${56 - occupied}</span></div>
+                <div class="data-row"><span>Defaulters (${currentMonth})</span><span style="color:var(--danger);font-weight:bold;">${defaulters}</span></div>
+                <div class="data-row"><span>7+ Day Overdue</span><span style="color:#7c2d12;font-weight:bold;">${sevenDay}${sevenDay > 0 ? ' ⚠️':''}</span></div>
+            `;
+        }
+
+        /* ── CSV Export ── */
+        document.getElementById('export-csv').addEventListener('click', function() {
+            let csv = "Seat,Name,Contact,Admission Date,Address,Paid Months\n";
+            for (let i = 1; i <= 56; i++) {
+                if (libraryData[i]) {
+                    const r = libraryData[i];
+                    csv += `${i},"${r.name||''}","${r.contact||''}","${r.admissionDate||''}","${r.address||''}","${(r.payments||[]).join(', ')}"\n`;
+                }
+            }
+            const blob = new Blob([csv], {type:'text/csv'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'library_data_2026.csv';
+            a.click();
+        });
+
+        /* ── Modals ── */
+        function showSuccessModal(name, seat) {
+            document.getElementById("modalStudent").innerText = name;
+            document.getElementById("modalSeat").innerText    = seat;
+            document.getElementById("successModal").style.display = "block";
+        }
+        function closeModal() { document.getElementById("successModal").style.display = "none"; }
+        function showErrorModal(title, msg) {
+            document.querySelector("#errorModal h2").innerText = "❌ " + title;
+            document.getElementById("errorMessage").innerText = msg;
+            document.getElementById("errorModal").style.display = "block";
+        }
+        function closeErrorModal() { document.getElementById("errorModal").style.display = "none"; }
+
+
+        /* ══════════════════════════════════════
+           📐 FEE CALCULATOR
+        ══════════════════════════════════════ */
+        function calculateFee() {
+            const feeInput = parseFloat(document.getElementById('calc-fee').value);
+            const feeType  = document.getElementById('calc-fee-type').value;
+            const startStr = document.getElementById('calc-start').value;
+            const endStr   = document.getElementById('calc-end').value;
+
+            if (!feeInput || feeInput <= 0) {
+                alert('Please enter a valid fee amount.'); return;
+            }
+            if (!startStr || !endStr) {
+                alert('Please select both From Date and To Date.'); return;
+            }
+
+            const startDate = new Date(startStr);
+            const endDate   = new Date(endStr);
+            startDate.setHours(0,0,0,0);
+            endDate.setHours(0,0,0,0);
+
+            if (endDate < startDate) {
+                alert('To Date must be on or after From Date.'); return;
+            }
+
+            // Daily rate: if monthly, divide by 30; if daily, use as-is
+            const dailyRate = feeType === 'monthly' ? feeInput / 30 : feeInput;
+            const totalDays = Math.floor((endDate - startDate) / 86400000) + 1;
+            const totalFee  = dailyRate * totalDays;
+
+            // Update summary stats
+            document.getElementById('calc-days').textContent  = totalDays;
+            document.getElementById('calc-daily').textContent = '₹' + dailyRate.toFixed(2);
+            document.getElementById('calc-total').textContent = '₹' + totalFee.toFixed(2);
+
+            // Build month-wise breakdown
+            const breakdownEl = document.getElementById('calc-breakdown-list');
+            breakdownEl.innerHTML = '';
+            let cursor = new Date(startDate);
+            let runningTotal = 0;
+
+            while (cursor <= endDate) {
+                const yr  = cursor.getFullYear();
+                const mo  = cursor.getMonth();
+                const monthEnd  = new Date(yr, mo + 1, 0); // last day of this month
+                const periodEnd = monthEnd < endDate ? monthEnd : endDate;
+
+                const daysInPeriod = Math.floor((periodEnd - cursor) / 86400000) + 1;
+                const periodFee    = dailyRate * daysInPeriod;
+                runningTotal      += periodFee;
+
+                const row = document.createElement('div');
+                row.className = 'breakdown-row';
+                row.innerHTML = `
+                    <span class="month-label">${fullMonthNames[mo]} ${yr}</span>
+                    <span class="day-count">${daysInPeriod} day${daysInPeriod !== 1 ? 's':''}</span>
+                    <span class="amount">₹${periodFee.toFixed(2)}</span>
+                `;
+                breakdownEl.appendChild(row);
+
+                cursor = new Date(yr, mo + 1, 1); // first day of next month
+            }
+
+            document.getElementById('calc-grand-total').textContent = '₹' + runningTotal.toFixed(2);
+            document.getElementById('calc-result').classList.add('show');
+        }
+
+
+        /* ══════════════════════════════════════
+           📨 AUTO MESSAGE SYSTEM
+        ══════════════════════════════════════ */
+        function composeMessage(seatNum, rec, daysOverdue) {
+            const unpaid = operationalMonths.filter(m => !rec.payments || !rec.payments.includes(m));
+            const pendingList = unpaid.slice(0, 4).join(', ') || currentMonth;
+            const floor = seatNum <= 29 ? 1 : 2;
+            const today = formatTodayReadable();
+
+            return `📚 *Tyagi Library — Fee Reminder*
+
+Respected *${rec.name} Ji*,
+
+We hope you are doing well. This is a gentle reminder from Tyagi Library regarding your pending library membership fee.
+
+━━━━━━━━━━━━━━━━━━━━
+🪑 *Seat No:*        #${seatNum} (Floor ${floor})
+👤 *Name:*           ${rec.name}
+📞 *Contact:*        ${rec.contact}
+📅 *Overdue Since:*  ${daysOverdue} days
+📋 *Pending Month(s):* ${pendingList}
+${rec.address ? `📍 *Address:*        ${rec.address}` : ''}
+━━━━━━━━━━━━━━━━━━━━
+
+Your fee for *${currentMonth} 2026* is still pending. Kindly clear your dues at the earliest to continue enjoying uninterrupted library services.
+
+For payment or any query, please contact our admin directly.
+
+Thank you for being a valued member! 🙏
+
+🏛️ *Tyagi Library Management*
+📅 Date: ${today}`.trim();
+        }
+
+        function renderMessageSystem() {
+            const container = document.getElementById('message-system-container');
+            const badge     = document.getElementById('msg-badge');
+            container.innerHTML = '';
+
+            const overdueList = [];
+
+            for (let i = 1; i <= 56; i++) {
+                const rec = libraryData[i];
+                if (!rec) continue;
+                const paid = rec.payments && rec.payments.includes(currentMonth);
+             if (paid) continue;
+
+                const overdue = getDaysOverdue(rec);
+
+                // Ignore students before 1 month completes
+                if (overdue <= 0) continue;
+
+                if (overdue >= 7) {
+                    overdueList.push({ seat: i, rec, overdue });
+                }
+            }
+
+            // Update badge
+            if (overdueList.length > 0) {
+                badge.style.display = 'inline-flex';
+                badge.textContent = overdueList.length;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (overdueList.length === 0) {
+                container.innerHTML = `
+                    <div class="no-msg-state">
+                        <div class="icon">✅</div>
+                        <div class="title">No students are 7+ days overdue!</div>
+                        <div class="sub">All students have either paid or are within the 7-day grace period.</div>
+                    </div>
+                return;
+            }
+
+            // Render individual cards
+            overdueList.forEach(({ seat, rec, overdue }) => {
+                const message = composeMessage(seat, rec, overdue);
+                composedMessages[seat] = message; // store globally for copy function
+
+                // Sanitize phone number
+                const digits    = rec.contact.replace(/\D/g, '');
+                const fullPhone = digits.length === 10 ? '91' + digits : digits;
+                const waLink    = `https://wa.me/${fullPhone}?text=${encodeURIComponent(message)}`;
+                const smsLink   = `sms:+${fullPhone}?body=${encodeURIComponent(message)}`;
+
+                const card = document.createElement('div');
+                card.className = 'msg-card';
+                card.innerHTML = `
+                    <div class="msg-card-header">
+                        <div class="msg-student-info">
+                            <h4>🪑 Seat #${seat} &nbsp;—&nbsp; ${rec.name}</h4>
+                            <p>📞 ${rec.contact}${rec.address ? `&nbsp;&nbsp;|&nbsp;&nbsp;📍 ${rec.address}` : ''}</p>
+                        </div>
+                        <span class="overdue-badge">⚠️ ${overdue} days overdue</span>
+                    </div>
+                    <div class="msg-preview">${message}</div>
+                    <div class="msg-actions">
+                        <a href="${waLink}" target="_blank" class="btn btn-whatsapp btn-sm">📱 Send WhatsApp</a>
+                        <a href="${smsLink}" class="btn btn-sms-c btn-sm">💬 Send SMS</a>
+                        <button class="btn btn-slate btn-sm" onclick="copyMessage(${seat})">📋 Copy</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function copyMessage(seat) {
+            const msg = composedMessages[seat];
+            if (!msg) return;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => {
+                    alert(`✅ Message for Seat #${seat} copied to clipboard!`);
+                }).catch(() => fallbackCopy(seat, msg));
+            } else {
+                fallbackCopy(seat, msg);
+            }
+        }
+
+        function fallbackCopy(seat, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                alert(`✅ Message for Seat #${seat} copied!`);
+            } catch(e) {
+                alert('Copy failed. Please select and copy the message manually.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* ══════════════════════════════════════
+           INITIALISE
+        ══════════════════════════════════════ */
+        generateFloorMaps();
+        evaluateDefaultersPanel();
+        updateDashboardStats();
+        renderMessageSystem();
+    </script>
+
+</body>
+</html>

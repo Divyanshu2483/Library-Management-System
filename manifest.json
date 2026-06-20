@@ -1,0 +1,42 @@
+{
+  "name": "Tyagi Library Manager",
+  "short_name": "Tyagi Library",
+  "description": "Offline-first library seat management, fee tracking, and student records system",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#004c3f",
+  "background_color": "#004c3f",
+  "categories": ["productivity", "education", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "View Seats",
+      "short_name": "Seats",
+      "description": "Open the seat grid",
+      "url": "./index.html#seats"
+    },
+    {
+      "name": "Fee Calculator",
+      "short_name": "Calculator",
+      "description": "Open the fee calculator",
+      "url": "./index.html#calculator"
+    }
+  ]
+}

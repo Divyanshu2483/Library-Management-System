@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00695c"/>
+      <stop offset="100%" stop-color="#0a192f"/>
+    </linearGradient>
+  </defs>
+  <!-- Background rounded square -->
+  <rect width="512" height="512" fill="url(#bg)" rx="96"/>
+  <!-- Roof / pediment -->
+  <polygon points="256,72 72,210 440,210" fill="white" opacity="0.97"/>
+  <!-- Building body -->
+  <rect x="92" y="208" width="328" height="252" fill="white" opacity="0.97"/>
+  <!-- 4 columns (teal on white) -->
+  <rect x="136" y="208" width="22" height="252" fill="#004c3f"/>
+  <rect x="206" y="208" width="22" height="252" fill="#004c3f"/>
+  <rect x="284" y="208" width="22" height="252" fill="#004c3f"/>
+  <rect x="354" y="208" width="22" height="252" fill="#004c3f"/>
+  <!-- Arched door -->
+  <rect x="212" y="358" width="88" height="102" fill="#004c3f" rx="44"/>
+  <!-- Base plinth -->
+  <rect x="64" y="452" width="384" height="28" fill="white" opacity="0.97"/>
+  <!-- Entablature line -->
+  <rect x="92" y="204" width="328" height="10" fill="#e0f2f1"/>
+</svg>
